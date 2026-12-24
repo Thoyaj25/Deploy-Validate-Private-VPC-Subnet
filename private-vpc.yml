@@ -1,0 +1,53 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Isolated IPv4 VPC and subnet with an explicitly associated local-only route table.
+Resources:
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - Key: Name
+          Value:
+            Fn::Sub: '${AWS::StackName}-vpc'
+  PrivateSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId:
+        Ref: Vpc
+      CidrBlock: 10.0.1.0/24
+      MapPublicIpOnLaunch: false
+      Tags:
+        - Key: Name
+          Value:
+            Fn::Sub: '${AWS::StackName}-isolated-subnet'
+  PrivateRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId:
+        Ref: Vpc
+      Tags:
+        - Key: Name
+          Value:
+            Fn::Sub: '${AWS::StackName}-isolated-routes'
+  PrivateSubnetRouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId:
+        Ref: PrivateSubnet
+      RouteTableId:
+        Ref: PrivateRouteTable
+Outputs:
+  VpcId:
+    Description: ID of the isolated VPC
+    Value:
+      Ref: Vpc
+  PrivateSubnetId:
+    Description: ID of the explicitly associated subnet
+    Value:
+      Ref: PrivateSubnet
+  PrivateRouteTableId:
+    Description: ID of the local-only route table
+    Value:
+      Ref: PrivateRouteTable
